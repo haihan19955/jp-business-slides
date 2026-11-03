@@ -204,6 +204,7 @@ examples/sample.js        # サンプル資料の生成スクリプト
 tests/wrap_corpus.js      # 折り返し検証用の 600 ボックスを作る
 tests/eval_wrap_sim.py    # シミュレーションと PowerPoint 実機の一致率を測る
 tests/test_text_fidelity.py # 修正で文字が変わらないことを確かめる
+tests/check_readme_claims.py # README の件数・項目数を実測と照合する
 ```
 
 ## 苦手なこと
