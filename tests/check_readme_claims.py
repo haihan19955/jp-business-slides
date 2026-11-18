@@ -59,8 +59,8 @@ def main():
         ("サンプルの error 件数", f"error {before_err} 件）" in readme and f"error {after_err} 件）" in readme),
         ("苦手なことの warn 件数", f"warn は {before_warn} 件 → {after_warn} 件" in readme),
         ("冒頭の表が全件の何件か", f"改行位置が変わった段落 {len(fixes)} 件のうち {shown} 件" in readme),
-        ("docs/sample_fixes.md が最新", f"**{len(fixes)} 件**" in read("docs/sample_fixes.md")
-         and all(b in read("docs/sample_fixes.md") for _, b, _a in fixes)),
+        ("examples/sample_fixes.md が最新", f"**{len(fixes)} 件**" in read("examples/sample_fixes.md")
+         and all(b in read("examples/sample_fixes.md") for _, b, _a in fixes)),
     ]
     print(f"実測: コード {len(codes)} 種 / sample error {before_err} warn {before_warn}"
           f" / sample_fixed error {after_err} warn {after_warn}")

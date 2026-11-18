@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """サンプル資料で改行位置が変わった段落を、選ばずに全部書き出す（--simulate と同じ計算）
 
-  python tests/list_sample_fixes.py            # docs/sample_fixes.md を作り直す
+  python tests/list_sample_fixes.py            # examples/sample_fixes.md を作り直す
   python tests/list_sample_fixes.py --count    # 件数だけ表示
 
 README の「直すとこうなる」の表は一部だけなので、うまくいった例だけを選んで
@@ -63,7 +63,7 @@ def main():
         "|---|---|---|",
     ]
     lines += [f"| {s} | {b} | {a} |" for s, b, a in rows]
-    path = os.path.join(ROOT, "docs", "sample_fixes.md")
+    path = os.path.join(ROOT, "examples", "sample_fixes.md")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
     print(f"{len(rows)} 件（対応なし {unmatched} 件） → {os.path.relpath(path, ROOT)}")
