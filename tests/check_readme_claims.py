@@ -45,6 +45,11 @@ def main():
     codes = set(re.findall(r'"([A-Z]\d)"', read("skills/japanese-business-slides/scripts/jp_lint.py")))
     before_err, before_warn = lint("examples/sample.pptx")
     after_err, after_warn = lint("examples/sample_fixed.pptx")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from list_sample_fixes import changed
+    fixes, _ = changed()
+    top = readme.split("## 直すとこうなる", 1)[1].split("\n## ", 1)[0]
+    shown = sum(1 for ln in top.splitlines() if ln.startswith("| ") and "直す前" not in ln)
 
     checks = [
         ("README の項目数", f"{len(codes)} 項目" in readme),
@@ -53,6 +58,9 @@ def main():
         ("冒頭の error 件数", f"**{before_err} 件 → {after_err} 件**" in readme),
         ("サンプルの error 件数", f"error {before_err} 件）" in readme and f"error {after_err} 件）" in readme),
         ("苦手なことの warn 件数", f"warn は {before_warn} 件 → {after_warn} 件" in readme),
+        ("冒頭の表が全件の何件か", f"改行位置が変わった段落 {len(fixes)} 件のうち {shown} 件" in readme),
+        ("docs/sample_fixes.md が最新", f"**{len(fixes)} 件**" in read("docs/sample_fixes.md")
+         and all(b in read("docs/sample_fixes.md") for _, b, _a in fixes)),
     ]
     print(f"実測: コード {len(codes)} 種 / sample error {before_err} warn {before_warn}"
           f" / sample_fixed error {after_err} warn {after_warn}")

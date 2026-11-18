@@ -17,6 +17,7 @@
 | 担当者3名の処理能力（約150時｜間）を大きく超えている | 担当者3名の処理能力｜（約150時間）を大きく｜超えている |
 
 このサンプルでは、泣き別れなどの error が **10 件 → 0 件** になりました。
+上の表は、改行位置が変わった段落 10 件のうち 4 件です。うまくいった例だけを選んでいないことを確かめられるよう、**10 件すべてを [docs/sample_fixes.md](docs/sample_fixes.md) に載せています**（`python tests/list_sample_fixes.py` で自動生成。最終行が2文字だけになった例もそのまま入っています）。
 
 ![デモ：修正前 → jp_fix_wrap.py → 修正後](images/demo.gif)
 
@@ -217,6 +218,7 @@ tests/wrap_corpus.js      # 折り返し検証用の 600 ボックスを作る
 tests/eval_wrap_sim.py    # シミュレーションと PowerPoint 実機の一致率を測る
 tests/test_text_fidelity.py # 修正で文字が変わらないことを確かめる
 tests/check_readme_claims.py # README の件数・項目数を実測と照合する
+tests/list_sample_fixes.py   # サンプルで改行が変わった段落を全件 docs/sample_fixes.md に書き出す
 ```
 
 ## 苦手なこと
