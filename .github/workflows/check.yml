@@ -36,3 +36,11 @@ jobs:
         run: python tests/test_text_fidelity.py
       - name: README numbers match the code (check_readme_claims)
         run: python tests/check_readme_claims.py
+      - name: Show what differs (only on failure)
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem C:\Windows\Fonts -Include meiryo*,YuGoth* -Recurse | ForEach-Object { "{0} {1}" -f $_.Name, $_.VersionInfo.FileVersion }
+          python tests/list_sample_fixes.py
+          git --no-pager diff --stat
+          git --no-pager diff examples/sample_fixes.md
