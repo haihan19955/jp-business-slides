@@ -1,0 +1,38 @@
+name: Checks
+
+# README に書いた数字（error 件数・チェック項目数など）と「文字を1字も変えない」約束を、
+# push のたびに GitHub 上で確かめる。誰でも Actions のログで結果を見られる。
+# Windows を使うのは、--simulate が Meiryo / Yu Gothic の字幅で改行を計算するため
+# （Linux の代用フォントでは字幅が変わり、件数が README と合わなくなる）。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install python-pptx budoux fonttools
+      - name: Japanese fonts present
+        shell: pwsh
+        run: |
+          $found = Get-ChildItem C:\Windows\Fonts -Include meiryo*,YuGoth* -Recurse -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+          if (-not $found) { Write-Error "Meiryo / Yu Gothic not found on runner"; exit 1 }
+          $found
+      - name: Text is never changed (test_text_fidelity)
+        run: python tests/test_text_fidelity.py
+      - name: README numbers match the code (check_readme_claims)
+        run: python tests/check_readme_claims.py
