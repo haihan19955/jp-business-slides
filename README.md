@@ -1,5 +1,8 @@
 # japanese-business-slides
 
+[![Checks](https://github.com/haihan19955/jp-business-slides/actions/workflows/check.yml/badge.svg)](https://github.com/haihan19955/jp-business-slides/actions/workflows/check.yml)
+<sub>push のたびに「文字が1字も変わらないこと」と「README の件数がコードの実測と合うこと」を自動で確かめています。</sub>
+
 **AI が作った日本語のパワポの変な改行を、文字を1字も変えずに直す Claude スキル。無料・MIT。**
 単語の途中で切れる「泣き別れ」と、「、」が行頭に来る禁則違反を自動で直します。新しい資料を日本のビジネス資料の型で作ることもできます。
 

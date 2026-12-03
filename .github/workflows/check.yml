@@ -1,4 +1,4 @@
-name: Checks
+﻿name: Checks
 
 # README に書いた数字（error 件数・チェック項目数など）と「文字を1字も変えない」約束を、
 # push のたびに GitHub 上で確かめる。誰でも Actions のログで結果を見られる。
@@ -20,8 +20,8 @@ jobs:
     env:
       PYTHONIOENCODING: utf-8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install
