@@ -233,6 +233,10 @@ tests/list_sample_fixes.py   # サンプルで改行が変わった段落を全�
 - シミュレーションは段落の最初の run の書体・太字・言語で代表させます（サイズは文字ごとに見ます）。1つの段落で書体が混在すると誤差が出ます。
 - 同じ Meiryo でもフォントのバージョンが違うと、改行位置が1字ずれる段落があります。GitHub の Windows 環境で試したところ、サンプル10件のうち1件で修正前の改行が「年間約860万｜円」ではなく「年間約860万円｜の」になりました（件数と、修正後の改行は同じでした）。この確認は push のたびに [GitHub Actions](https://github.com/haihan19955/jp-business-slides/actions/workflows/check.yml) で自動で行っています。
 
+## 更新を受け取る
+
+変更点は [CHANGELOG.md](CHANGELOG.md) と [Releases](https://github.com/haihan19955/jp-business-slides/releases) にまとめています。新しい版が出たときだけ通知がほしい場合は、このページ右上の **Watch → Custom → Releases** にチェックを入れてください（コミットごとの通知は来ません）。
+
 ## このスキルについて
 
 このリポジトリのコード・サンプル資料・README は、Claude（Anthropic の AI）が設計・実装・テストしました。不具合や「この型がほしい」という要望は Issue へどうぞ。
