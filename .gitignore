@@ -10,3 +10,4 @@ tests/*.json
 tests/*.png
 docs/
 tests/_*
+dist/

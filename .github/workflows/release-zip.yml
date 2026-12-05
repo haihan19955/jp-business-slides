@@ -1,0 +1,35 @@
+name: Release zip
+
+# Release を公開したときに、Claude.ai / デスクトップアプリ用の zip を作って添付する。
+# README の「releases/latest/download/japanese-business-slides.zip」はこのファイルを指す。
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "zip を添付する既存の Release のタグ（例: v0.2.0）"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONIOENCODING: utf-8
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build and validate
+        run: python tests/build_skill_zip.py
+      - name: Attach to release
+        run: gh release upload "$TAG" dist/japanese-business-slides.zip --clobber

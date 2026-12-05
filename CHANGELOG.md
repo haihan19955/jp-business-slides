@@ -2,6 +2,18 @@
 
 新しい版を出すと、この表と [GitHub Releases](https://github.com/haihan19955/jp-business-slides/releases) に書きます。
 
+## v0.1.1（2026-12-05）
+
+### できるようになったこと
+- Claude.ai・デスクトップアプリに「スキルをアップロード」で入れられる zip を Release に添付（`japanese-business-slides.zip`）。ターミナルを使わない人向けです
+
+### 確かめ方
+- zip の形式（直下のフォルダ、SKILL.md の `name` / `description` の決まり、ファイル数）を `tests/build_skill_zip.py` で確かめ、push のたびに GitHub Actions でも実行
+- Release を公開すると、GitHub Actions が zip を作り直して自動で添付（`.github/workflows/release-zip.yml`）
+
+### README
+- Claude.ai での動作は未確認であること、日本語フォントがない環境では改行位置がずれうることを「苦手なこと」に追記
+
 ## v0.1.0（2026-12-04）
 
 これまでの変更をまとめた最初のリリースです。

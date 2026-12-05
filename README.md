@@ -33,6 +33,8 @@ pip install python-pptx budoux fonttools
 
 あとは Claude Code に「この提案書.pptx の泣き別れをチェックして直して」と頼むだけです。元のファイルは上書きしません。新しい資料も作るときは `npm install pptxgenjs` も入れてください。
 
+**Claude.ai・デスクトップアプリで使う場合**（ターミナル不要）：[japanese-business-slides.zip](https://github.com/haihan19955/jp-business-slides/releases/latest/download/japanese-business-slides.zip) をダウンロードし、設定の「カスタマイズ → スキル → スキルをアップロード」から入れてください。コード実行をオンにする必要があります。この方法では改行位置が不正確になることがあります（[苦手なこと](#苦手なこと)を参照）。
+
 <details>
 <summary>ほかの入れ方（Claude Code プラグイン、git clone）</summary>
 
@@ -232,6 +234,7 @@ tests/list_sample_fixes.py   # サンプルで改行が変わった段落を全�
 - グラフ内の文字（軸ラベルなど）はチェック対象外です。
 - シミュレーションは段落の最初の run の書体・太字・言語で代表させます（サイズは文字ごとに見ます）。1つの段落で書体が混在すると誤差が出ます。
 - 同じ Meiryo でもフォントのバージョンが違うと、改行位置が1字ずれる段落があります。GitHub の Windows 環境で試したところ、サンプル10件のうち1件で修正前の改行が「年間約860万｜円」ではなく「年間約860万円｜の」になりました（件数と、修正後の改行は同じでした）。この確認は push のたびに [GitHub Actions](https://github.com/haihan19955/jp-business-slides/actions/workflows/check.yml) で自動で行っています。
+- Claude.ai・デスクトップアプリ用の zip は、形式（フォルダ構成、`name` と `description` の決まり）だけを `tests/build_skill_zip.py` で自動チェックしています。Claude.ai のコード実行環境（Linux）で実際に動くかは、作者はまだ確かめていません。その環境に Meiryo などの日本語フォントがない場合は代用フォントで改行を計算するため、改行位置が PowerPoint と大きくずれることがあります。正確に直したいときは、Windows + PowerPoint の Claude Code で使ってください。
 
 ## 更新を受け取る
 
