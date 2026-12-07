@@ -40,6 +40,8 @@ jobs:
         env:
           JPBS_COUNT_ONLY: "1"
         run: python tests/check_readme_claims.py
+      - name: No dead paths/links in README, SKILL.md, CHANGELOG (check_links)
+        run: python tests/check_links.py
       - name: Upload zip for Claude.ai is well-formed (build_skill_zip)
         run: python tests/build_skill_zip.py
       - name: Show what differs (only on failure)
