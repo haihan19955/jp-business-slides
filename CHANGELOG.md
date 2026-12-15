@@ -2,6 +2,11 @@
 
 新しい版を出すと、この表と [GitHub Releases](https://github.com/haihan19955/jp-business-slides/releases) に書きます。
 
+## 未リリース（main のみ）
+
+### 直したこと
+- `jpdeck.js` で作ったグラフの軸ラベル・凡例・データラベルのかな・漢字が、指定の書体ではなく游ゴシックなどになっていた問題（pptxgenjs がグラフに欧文フォントしか書かないため）。`tests/test_chart_font.py` で毎回確かめます。Release の zip にはまだ入っていません（2026-12-15）
+
 ## v0.1.1（2026-12-05）
 
 ### できるようになったこと

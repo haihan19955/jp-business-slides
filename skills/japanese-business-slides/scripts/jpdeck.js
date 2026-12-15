@@ -2,7 +2,23 @@
 // 使い方: const { createDeck } = require("<skill>/scripts/jpdeck.js");
 //         const deck = createDeck({ font: "Meiryo" }); deck.cover({...}); ... await deck.save("out.pptx");
 "use strict";
+const fs = require("fs");
 const PptxGenJS = require("pptxgenjs");
+const JSZip = require("jszip"); // pptxgenjs の依存パッケージ
+
+// pptxgenjs はグラフの文字に欧文フォント（a:latin）しか書かない。そのままだと軸ラベルや凡例の
+// かな・漢字が指定の書体ではなくテーマの既定書体（游ゴシックなど）になるので、a:ea を足して言語も直す
+async function fixChartFonts(buf, font) {
+  const zip = await JSZip.loadAsync(buf);
+  const face = font.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  for (const name of Object.keys(zip.files).filter((n) => /^ppt\/charts\/chart\d+\.xml$/.test(n))) {
+    const xml = await zip.file(name).async("string");
+    zip.file(name, xml
+      .replace(/<a:latin [^>]*\/>(?!<a:ea )/g, (latin) => `${latin}<a:ea typeface="${face}"/>`)
+      .replace(/\blang="en-US"/g, `lang="${LANG}"`));
+  }
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+}
 
 const W = 13.333, H = 7.5, MX = 0.5;
 // テキストの言語。en-US（pptxgenjs の既定）のままだと PowerPoint が日本語の禁則処理をせず、
@@ -270,8 +286,10 @@ function createDeck(opts = {}) {
     },
 
     async save(fileName) {
-      await pres.writeFile({ fileName });
-      return fileName;
+      const out = /\.pptx$/i.test(fileName) ? fileName : `${fileName}.pptx`;
+      const buf = await pres.write({ outputType: "nodebuffer", compression: true });
+      fs.writeFileSync(out, await fixChartFonts(buf, font));
+      return out;
     },
   };
   return api;
