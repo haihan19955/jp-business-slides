@@ -54,6 +54,12 @@ DESU_RE = re.compile(r"(です|ます|でした|ました|ません|でしょう
 DEARU_RE = re.compile(r"(である|だ|だった|ではない|と考える|と言える)[。」）]?$")
 
 
+# 作り残しの仮置き。〇〇 は漢数字の年（二〇〇五）を除く。比較表の単独の ○ × △ は対象外
+PLACEHOLDER_RE = re.compile(
+    r"(?<![一二三四五六七八九])[○〇]{2,}|×{2,}|△{2,}|20XX|(?<![A-Za-z])TBD(?![A-Za-z])|[（(【\[［](?:仮|要確認)[）)】\]］]"
+)
+
+
 class Report:
     def __init__(self):
         self.items = []
@@ -147,6 +153,10 @@ def check_deck(prs, rep):
                     if not ptext:
                         continue
                     texts.append(ptext)
+                    left = PLACEHOLDER_RE.search(ptext)
+                    if left:
+                        rep.add("warn", "W5", idx, f"仮置きの文字が残っている: 「{left.group()}」（{ptext[:20]}）",
+                                "提出前に実際の内容に置き換える（伏せ字などの意図した表記なら無視してよい）", where)
                     if not (title_shape is not None and sh is title_shape):
                         for seg in re.split(r"(?<=。)", ptext):
                             seg = seg.strip()

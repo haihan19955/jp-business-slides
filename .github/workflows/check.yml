@@ -49,6 +49,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python tests/test_chart_font.py
+      - name: Leftover placeholder check (test_placeholder)
+        run: python tests/test_placeholder.py
       - name: Upload zip for Claude.ai is well-formed (build_skill_zip)
         run: python tests/build_skill_zip.py
       - name: Show what differs (only on failure)
