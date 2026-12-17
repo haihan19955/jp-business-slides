@@ -60,6 +60,14 @@ PLACEHOLDER_RE = re.compile(
 )
 
 
+# 個人情報らしき文字列（電話番号・メールアドレス・12桁の連続数字＝マイナンバー形式）。ダミー値（example.com 等）は対象外
+PII_RE = re.compile(
+    r"(?<![\d-])0\d{1,4}-(?!0000-0000)\d{1,4}-\d{3,4}(?![\d-])"
+    r"|[A-Za-z0-9._%+-]+@(?!example\.(?:com|jp|org)\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+    r"|(?<![\d,.-])\d{12}(?![\d,.-])"
+)
+
+
 class Report:
     def __init__(self):
         self.items = []
@@ -157,6 +165,10 @@ def check_deck(prs, rep):
                     if left:
                         rep.add("warn", "W5", idx, f"仮置きの文字が残っている: 「{left.group()}」（{ptext[:20]}）",
                                 "提出前に実際の内容に置き換える（伏せ字などの意図した表記なら無視してよい）", where)
+                    pii = PII_RE.search(ptext)
+                    if pii:
+                        rep.add("warn", "W6", idx, f"個人情報らしき文字列が入っている: 「{pii.group()}」",
+                                "実在の電話番号・メール・番号なら伏せる／ダミー（example.com、03-0000-0000 など）にする。公開予定の連絡先なら無視してよい", where)
                     if not (title_shape is not None and sh is title_shape):
                         for seg in re.split(r"(?<=。)", ptext):
                             seg = seg.strip()
