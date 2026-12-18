@@ -68,6 +68,15 @@ PII_RE = re.compile(
 )
 
 
+# 和暦（令和5年・R5年）と西暦（2023年）の年表記。「令和5年（2023年）」のような併記は先に取り除いてから数える
+WAREKI_RE = re.compile(r"(?:令和|平成|昭和)\s*(?:\d{1,2}|元)\s*年|(?<![A-Za-z])[RHS]\d{1,2}年")
+SEIREKI_RE = re.compile(r"(?<![\d,.])(?:19|20)\d{2}\s*年")
+YEAR_PAIR_RE = re.compile(
+    r"(?:令和|平成|昭和)\s*(?:\d{1,2}|元)\s*年\s*[（(]\s*(?:19|20)\d{2}\s*年\s*[）)]"
+    r"|(?:19|20)\d{2}\s*年\s*[（(]\s*(?:令和|平成|昭和)\s*(?:\d{1,2}|元)\s*年\s*[）)]"
+)
+
+
 class Report:
     def __init__(self):
         self.items = []
@@ -225,6 +234,11 @@ def check_deck(prs, rep):
         rep.add("warn", "W2", 0, f"全角の英数字がある: {''.join(zen)}", "英数字は半角にそろえる")
     if HANKAKU_KANA_RE.search(full):
         rep.add("warn", "W4", 0, "半角カタカナがある", "カタカナは全角にする")
+    unpaired = YEAR_PAIR_RE.sub("", full)
+    wa, sei = WAREKI_RE.search(unpaired), SEIREKI_RE.search(unpaired)
+    if wa and sei:
+        rep.add("warn", "W7", 0, f"和暦（{wa.group()}）と西暦（{sei.group()}）が混在",
+                "資料全体で年の書き方をそろえる（官公庁向けは和暦、民間は西暦が一般的。併記するなら「令和5年（2023年）」の形）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
