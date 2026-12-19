@@ -75,6 +75,9 @@ YEAR_PAIR_RE = re.compile(
     r"(?:令和|平成|昭和)\s*(?:\d{1,2}|元)\s*年\s*[（(]\s*(?:19|20)\d{2}\s*年\s*[）)]"
     r"|(?:19|20)\d{2}\s*年\s*[（(]\s*(?:令和|平成|昭和)\s*(?:\d{1,2}|元)\s*年\s*[）)]"
 )
+NUM_COMMA_RE = re.compile(r"(?<![\d,.\-－/])\d{1,3}(?:,\d{3})+(?![\d,])")
+# 桁区切りなしの4桁以上は、金額・数量の単位が付くものだけ対象（年・電話番号・郵便番号を拾わない）
+NUM_PLAIN_RE = re.compile(r"(?<![\d,.\-－/])\d{4,}(?:\.\d+)?\s*(?:円|人|件|台|個|社|名|店|本|枚|回|万|億|千|[kKmMgG]?[gGbB]|%|％)")
 
 
 class Report:
@@ -239,6 +242,10 @@ def check_deck(prs, rep):
     if wa and sei:
         rep.add("warn", "W7", 0, f"和暦（{wa.group()}）と西暦（{sei.group()}）が混在",
                 "資料全体で年の書き方をそろえる（官公庁向けは和暦、民間は西暦が一般的。併記するなら「令和5年（2023年）」の形）")
+    if NUM_COMMA_RE.search(full) and NUM_PLAIN_RE.search(full):
+        c, p = NUM_COMMA_RE.search(full).group(), NUM_PLAIN_RE.search(full).group().strip()
+        rep.add("warn", "W8", 0, f"数字の桁区切りが混在（{c} と {p}）",
+                "4桁以上の数字は「1,000」のようにカンマ区切りに統一する（表・グラフ・本文の全部で）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
