@@ -80,6 +80,11 @@ NUM_COMMA_RE = re.compile(r"(?<![\d,.\-－/])\d{1,3}(?:,\d{3})+(?![\d,])")
 NUM_PLAIN_RE = re.compile(r"(?<![\d,.\-－/])\d{4,}(?:\.\d+)?\s*(?:円|人|件|台|個|社|名|店|本|枚|回|万|億|千|[kKmMgG]?[gGbB]|%|％)")
 
 
+# 金額の書き方：「¥1,000」「￥1,000」（記号が前）と「1,000円」（円が後）の混在
+YEN_SYMBOL_RE = re.compile(r"[¥￥]\s*\d")
+YEN_SUFFIX_RE = re.compile(r"\d\s*(?:万|億|千)?円")
+
+
 class Report:
     def __init__(self):
         self.items = []
@@ -246,6 +251,9 @@ def check_deck(prs, rep):
         c, p = NUM_COMMA_RE.search(full).group(), NUM_PLAIN_RE.search(full).group().strip()
         rep.add("warn", "W8", 0, f"数字の桁区切りが混在（{c} と {p}）",
                 "4桁以上の数字は「1,000」のようにカンマ区切りに統一する（表・グラフ・本文の全部で）")
+    if YEN_SYMBOL_RE.search(full) and YEN_SUFFIX_RE.search(full):
+        rep.add("warn", "W9", 0, "金額の書き方が混在（「¥1,000」と「1,000円」）",
+                "資料全体で「1,000円」か「¥1,000」のどちらかにそろえる（日本語の本文では「1,000円」が一般的）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
