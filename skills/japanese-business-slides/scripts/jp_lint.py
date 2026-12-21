@@ -83,6 +83,8 @@ NUM_PLAIN_RE = re.compile(r"(?<![\d,.\-－/])\d{4,}(?:\.\d+)?\s*(?:円|人|件|�
 # 金額の書き方：「¥1,000」「￥1,000」（記号が前）と「1,000円」（円が後）の混在
 YEN_SYMBOL_RE = re.compile(r"[¥￥]\s*\d")
 YEN_SUFFIX_RE = re.compile(r"\d\s*(?:万|億|千)?円")
+PCT_HALF_RE = re.compile(r"\d\s*%")
+PCT_FULL_RE = re.compile(r"[\d０-９]\s*(?:％|パーセント)")
 
 
 class Report:
@@ -254,6 +256,9 @@ def check_deck(prs, rep):
     if YEN_SYMBOL_RE.search(full) and YEN_SUFFIX_RE.search(full):
         rep.add("warn", "W9", 0, "金額の書き方が混在（「¥1,000」と「1,000円」）",
                 "資料全体で「1,000円」か「¥1,000」のどちらかにそろえる（日本語の本文では「1,000円」が一般的）")
+    if PCT_HALF_RE.search(full) and PCT_FULL_RE.search(full):
+        rep.add("warn", "W10", 0, "割合の書き方が混在（「50%」と「50％／50パーセント」）",
+                "資料全体で「50%」か「50％」のどちらかにそろえる（横書きの資料では半角「%」が一般的）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
