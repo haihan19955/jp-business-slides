@@ -85,6 +85,9 @@ YEN_SYMBOL_RE = re.compile(r"[¥￥]\s*\d")
 YEN_SUFFIX_RE = re.compile(r"\d\s*(?:万|億|千)?円")
 PCT_HALF_RE = re.compile(r"\d\s*%")
 PCT_FULL_RE = re.compile(r"[\d０-９]\s*(?:％|パーセント)")
+# 日付の書き方：「2026/12/22」「2026.12.22」と「2026年12月22日」の混在
+DATE_SLASH_RE = re.compile(r"(?<![\d.])(?:19|20)\d{2}[/.]\d{1,2}[/.]\d{1,2}(?![\d.])")
+DATE_KANJI_RE = re.compile(r"(?:19|20)\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日")
 
 
 class Report:
@@ -259,6 +262,9 @@ def check_deck(prs, rep):
     if PCT_HALF_RE.search(full) and PCT_FULL_RE.search(full):
         rep.add("warn", "W10", 0, "割合の書き方が混在（「50%」と「50％／50パーセント」）",
                 "資料全体で「50%」か「50％」のどちらかにそろえる（横書きの資料では半角「%」が一般的）")
+    if DATE_SLASH_RE.search(full) and DATE_KANJI_RE.search(full):
+        rep.add("warn", "W11", 0, "日付の書き方が混在（「2026/12/22」と「2026年12月22日」）",
+                "資料全体で「2026年12月22日」か「2026/12/22」のどちらかにそろえる（本文では「2026年12月22日」が一般的）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
