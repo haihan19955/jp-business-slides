@@ -88,6 +88,10 @@ PCT_FULL_RE = re.compile(r"[\d０-９]\s*(?:％|パーセント)")
 # 日付の書き方：「2026/12/22」「2026.12.22」と「2026年12月22日」の混在
 DATE_SLASH_RE = re.compile(r"(?<![\d.])(?:19|20)\d{2}[/.]\d{1,2}[/.]\d{1,2}(?![\d.])")
 DATE_KANJI_RE = re.compile(r"(?:19|20)\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*日")
+# 日本語を含むカッコだけを見る（「(2)」「(税込)」のような数字・英字だけの半角カッコ、「(株)」は対象外）
+_JA = r"[ぁ-んァ-ヶ一-龥ー]"
+PAREN_HALF_RE = re.compile(r"\((?![株有])[^()\n]*" + _JA + r"{2,}[^()\n]*\)")
+PAREN_FULL_RE = re.compile(r"（[^（）\n]*" + _JA + r"{2,}[^（）\n]*）")
 
 
 class Report:
@@ -265,6 +269,9 @@ def check_deck(prs, rep):
     if DATE_SLASH_RE.search(full) and DATE_KANJI_RE.search(full):
         rep.add("warn", "W11", 0, "日付の書き方が混在（「2026/12/22」と「2026年12月22日」）",
                 "資料全体で「2026年12月22日」か「2026/12/22」のどちらかにそろえる（本文では「2026年12月22日」が一般的）")
+    if PAREN_HALF_RE.search(full) and PAREN_FULL_RE.search(full):
+        rep.add("warn", "W12", 0, f"カッコの種類が混在（{PAREN_HALF_RE.search(full).group()} と {PAREN_FULL_RE.search(full).group()}）",
+                "日本語を入れるカッコは全角「（）」にそろえる（半角「()」は英数字だけのときに使う）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
