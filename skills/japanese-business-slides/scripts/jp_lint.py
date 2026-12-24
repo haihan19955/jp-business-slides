@@ -91,6 +91,8 @@ DATE_KANJI_RE = re.compile(r"(?:19|20)\d{2}\s*年\s*\d{1,2}\s*月\s*\d{1,2}\s*�
 # 日本語を含むカッコだけを見る（「(2)」「(税込)」のような数字・英字だけの半角カッコ、「(株)」は対象外）
 _JA = r"[ぁ-んァ-ヶ一-龥ー]"
 PAREN_HALF_RE = re.compile(r"\((?![株有])[^()\n]*" + _JA + r"{2,}[^()\n]*\)")
+TIME_COLON_RE = re.compile(r"(?<![\d:.])(?:[01]?\d|2[0-3]):[0-5]\d(?![\d:])")
+TIME_KANJI_RE = re.compile(r"(?<![\d])(?:[01]?\d|2[0-3])\s*時(?!間)\s*(?:[0-5]?\d\s*分|半)?")
 PAREN_FULL_RE = re.compile(r"（[^（）\n]*" + _JA + r"{2,}[^（）\n]*）")
 
 
@@ -272,6 +274,9 @@ def check_deck(prs, rep):
     if PAREN_HALF_RE.search(full) and PAREN_FULL_RE.search(full):
         rep.add("warn", "W12", 0, f"カッコの種類が混在（{PAREN_HALF_RE.search(full).group()} と {PAREN_FULL_RE.search(full).group()}）",
                 "日本語を入れるカッコは全角「（）」にそろえる（半角「()」は英数字だけのときに使う）")
+    if TIME_COLON_RE.search(full) and TIME_KANJI_RE.search(full):
+        rep.add("warn", "W13", 0, f"時刻の書き方が混在（{TIME_COLON_RE.search(full).group()} と {TIME_KANJI_RE.search(full).group().strip()}）",
+                "資料全体で「14:00」か「14時」のどちらかにそろえる（スケジュール表では「14:00」が一般的）")
     for a, b in YURE_PAIRS:
         if a in full and b in full:
             rep.add("warn", "W3", 0, f"表記ゆれ: 「{a}」と「{b}」が混在", f"どちらかに統一する（公用文では「{b}」が一般的）")
