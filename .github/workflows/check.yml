@@ -63,6 +63,8 @@ jobs:
         run: python tests/test_pct.py
       - name: Date notation mix check (test_date)
         run: python tests/test_date.py
+      - name: Language tags that enable kinsoku (test_lang)
+        run: python tests/test_lang.py
       - name: Upload zip for Claude.ai is well-formed (build_skill_zip)
         run: python tests/build_skill_zip.py
       - name: Show what differs (only on failure)

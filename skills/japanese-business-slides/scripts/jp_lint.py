@@ -45,6 +45,15 @@ OK_BREAK_AFTER = set("、。，．・：；）」』】〕〉》！？!?)]:;/ �
 # 行頭禁則（PowerPoint の「標準」相当）と行末禁則。jp_wrap_sim.py もこれを使う
 NO_START = set("、。，．,.・：；:;？！?!）)］]｝}〕〉》」』】〙〗〟’”ゝゞ々ーぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶ%％‰℃°′″")
 NO_END = set("（(［[｛{〔〈《「『【〘〖〝‘“￥$＄＃#")
+def ja_kinsoku(lang, alt_lang=None):
+    """PowerPoint が日本語の禁則処理をする言語指定か。
+
+    lang="en-US" でも altLang="ja-JP" があれば禁則処理をする（PowerPoint 16 実機で確認。
+    改行位置は lang="ja-JP" と同じだった）。
+    """
+    return any(v and v.lower().startswith("ja") for v in (lang, alt_lang))
+
+
 YURE_PAIRS = [
     ("下さい", "ください"), ("出来", "でき"), ("頂き", "いただき"), ("頂け", "いただけ"), ("致し", "いたし"),
     ("全て", "すべて"), ("様々", "さまざま"), ("及び", "および"), ("又は", "または"), ("更に", "さらに"),
@@ -218,7 +227,8 @@ def check_deck(prs, rep):
                             if ea_eff and not ea_eff.startswith("+"):
                                 jp_fonts[ea_eff] += 1
                             lang = rpr.get("lang") if rpr is not None else None
-                            if not lang or not lang.lower().startswith("ja"):
+                            alt_lang = rpr.get("altLang") if rpr is not None else None
+                            if not ja_kinsoku(lang, alt_lang):
                                 non_ja_lang[lang or "未指定"] += 1
                             # ea が未指定なら PowerPoint は日本語フォントで代替表示するので問題にしない。
                             # 欧文専用フォントが明示されているときだけ指摘する（layout.json があればそちらの実フォントで再判定）。

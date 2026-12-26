@@ -25,7 +25,7 @@ from pptx import Presentation
 from pptx.util import Emu
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from jp_lint import NO_END, NO_START  # noqa: E402
+from jp_lint import NO_END, NO_START, ja_kinsoku  # noqa: E402
 
 EMU_PER_IN = 914400
 DEFAULT_INSET_LR = 91440   # 0.1in
@@ -146,8 +146,9 @@ def is_word_char(ch):
 def break_allowed(prev, cur, kinsoku=True):
     """prev と cur の間で改行してよいか（cur が次の行頭）。
 
-    kinsoku: 禁則処理をするか。PowerPoint はテキストの言語（rPr の lang）が ja-JP のときだけ
-    日本語の禁則処理をする。pptxgenjs などが書く en-US のままだと「、」や「）」が行頭に来る。
+    kinsoku: 禁則処理をするか。PowerPoint はテキストの言語（rPr の lang か altLang）が
+    日本語のときに日本語の禁則処理をする（ja_kinsoku）。pptxgenjs などが書く en-US だけのままだと
+    「、」や「）」が行頭に来る。
     """
     if kinsoku and (cur in NO_START or prev in NO_END):
         return False
@@ -227,11 +228,12 @@ def simulate_deck(path):
             size = run_size(rr) if rr is not None else 18.0
             bold = bool(rr is not None and rr.font.bold)
             fam = None
-            lang = None
+            lang = alt_lang = None
             if rr is not None:
                 rpr = rr._r.find(A + "rPr")
                 if rpr is not None:
                     lang = rpr.get("lang")
+                    alt_lang = rpr.get("altLang")
                     for tag in ("ea", "latin"):
                         e = rpr.find(A + tag)
                         if e is not None and e.get("typeface") and not e.get("typeface").startswith("+"):
@@ -254,8 +256,8 @@ def simulate_deck(path):
                     cur += s_txt
                     cur_sz += [run_size(r_) if r_ is not None else size] * len(s_txt)
             segs.append((cur, cur_sz))
-            # 禁則処理は lang が ja-JP のときだけ。未指定でも禁則なしになる（tests/messy.pptx で確認）
-            kin = bool(lang) and lang.lower().startswith("ja")
+            # lang も altLang も日本語でなければ禁則なし。未指定も同じ（tests/messy.pptx で確認）
+            kin = ja_kinsoku(lang, alt_lang)
             spc = 1.0
             ln = ppr.find(A + "lnSpc") if ppr is not None else None
             if ln is not None and ln.find(A + "spcPct") is not None:
