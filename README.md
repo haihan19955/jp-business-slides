@@ -33,6 +33,23 @@ pip install python-pptx budoux fonttools
 
 あとは Claude Code に「この提案書.pptx の泣き別れをチェックして直して」と頼むだけです。元のファイルは上書きしません。新しい資料も作るときは `npm install pptxgenjs` も入れてください。
 
+**コマンドを打たずに入れたい場合**（Claude デスクトップアプリの **Code** タブ）：次の文をそのまま貼ると、Claude に入れてもらえます。PC に Git と Python が必要で、実行前に Claude が確認を求めてきます。入ったら新しいチャットで使ってください。
+
+```
+https://github.com/haihan19955/jp-business-slides のスキルをインストールして。
+README の「Claude への指示：インストール」に書かれた手順で。
+```
+
+<details>
+<summary>Claude への指示：インストール</summary>
+
+1. このリポジトリを一時フォルダに `git clone` する。
+2. `skills/japanese-business-slides` フォルダを `~/.claude/skills/`（Windows は `%USERPROFILE%\.claude\skills\`）にコピーする。同じ名前のフォルダがすでにある場合は、上書きする前にユーザーに確認する。
+3. `pip install python-pptx budoux fonttools` を実行する。
+4. 入った場所を伝え、新しいチャットで「この .pptx の泣き別れをチェックして直して」と頼めることを案内する。
+
+</details>
+
 **Claude.ai・デスクトップアプリで使う場合**（ターミナル不要）：[japanese-business-slides.zip](https://github.com/haihan19955/jp-business-slides/releases/latest/download/japanese-business-slides.zip) をダウンロードし、設定の「カスタマイズ → スキル → スキルをアップロード」から入れてください。コード実行をオンにする必要があります。この方法では改行位置が不正確になることがあります（[苦手なこと](#苦手なこと)を参照）。
 
 <details>
