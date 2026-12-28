@@ -27,9 +27,11 @@
 ## 使い方（1分）
 
 ```bash
-npx skills add haihan19955/jp-business-slides
+npx skills add haihan19955/jp-business-slides -g
 pip install python-pptx budoux fonttools
 ```
+
+`-g` を付けると、どのフォルダからでも使えます（付けないと、コマンドを実行したフォルダの中だけに入ることがあります）。
 
 あとは Claude Code に「この提案書.pptx の泣き別れをチェックして直して」と頼むだけです。元のファイルは上書きしません。新しい資料も作るときは `npm install pptxgenjs` も入れてください。
 
